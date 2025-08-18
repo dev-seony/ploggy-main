@@ -24,11 +24,22 @@ void main() async {
   Hive.registerAdapter(JogRecordAdapter());
   await Hive.openBox<JogRecord>('jog_records');
   
-  if (kIsWeb) {
-    await Firebase.initializeApp(options: firebaseOptions);
-  } else {
-    await Firebase.initializeApp();
+  // Firebase 초기화 - 중복 방지
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(options: firebaseOptions);
+      print('Firebase 초기화 성공');
+    } else {
+      print('Firebase가 이미 초기화되어 있습니다.');
+    }
+  } catch (e) {
+    print('Firebase 초기화 오류: $e');
+    // 기존 앱이 있으면 그것을 사용
+    if (Firebase.apps.isNotEmpty) {
+      print('기존 Firebase 앱을 사용합니다.');
+    }
   }
+  
   runApp(const PloggingApp());
 }
 
